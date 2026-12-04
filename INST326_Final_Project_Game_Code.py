@@ -46,7 +46,7 @@ class GameEngine:
         
         for items in self.inventory:
             if items == item:
-                if self.inventory.get(item) <= 5:
+                if self.inventory.get(item) < 5:
                     self.inventory[item] += 1
         
         if item not in self.inventory:

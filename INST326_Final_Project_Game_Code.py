@@ -48,11 +48,14 @@ class GameEngine:
             if items == item:
                 if self.inventory.get(item) < 5:
                     self.inventory[item] += 1
+                    self.view_inventory()
         
         if item not in self.inventory:
             if len(self.inventory) < self.inv_capacity:
                 self.inventory[item] = 1
+                self.view_inventory()
             else:
+                self.view_inventory()
                 print(
                     f"Inventory capacity of {self.inv_capacity} has been reached. "
                     "If you wish to pick up this item, please drop something "
@@ -78,28 +81,52 @@ class GameEngine:
         """
         if drop_all is True:
             self.inventory.clear()
+            self.view_inventory()
             return f"Your inventory is now empty!"
         else:
             try:
                 self.inventory[item_to_drop] -= 1
                 if(self.inventory[item_to_drop] <= 0):
                     self.inventory.pop(item_to_drop)
+                    self.view_inventory()
                     return (
                         f"That was the last {item_to_drop} you had. You have "
                         f"no more {item_to_drop} in your inventory"
                     )
                 else:
+                    self.view_inventory()
                     return (
                         f"Succesfully dropped 1 {item_to_drop} from your "
                         f"inventory. Current {item_to_drop} in inventory is now "
                         f"{self.inventory[item_to_drop]}"
                     )
             except KeyError:
+                self.view_inventory()
                 return (
                     f"{item_to_drop} is not something that you have in your "
                     f"inventory. Therefore, you cannot drop it."
                 )
-                                  
+   
+    def view_inventory(self):
+       """
+       Creates a representation of the inventory so the user can see their
+       current inventory when adding or dropping an item
+       
+       Side effects: 
+            prints a representation of the inventory for the user to see
+            
+        Returns:
+            None
+       """
+       
+       for item in self.inventory:
+            if self.inventory[item] == 1:
+                print(f"{self.inventory[item]} {item}")
+            else:
+                print(f"{self.inventory[item]} {item}s")
+            
+       
+                                      
 
     # Lea Williams
 

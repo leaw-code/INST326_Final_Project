@@ -142,8 +142,8 @@ class GameEngine:
             - use of json.dump()
             
         Problem Solved:
-            Saves the player’s progress, inventory, and map exploration to a 
-            file so they can stop playing and continue later.
+            Saves the player’s progress, inventory, current room, active event, 
+            and visited rooms/events history to a file so they can stop playing and continue later.
 
         Args:
             file_path (str): the destination file system path for the save file
@@ -161,7 +161,7 @@ class GameEngine:
         for item, count in self.inventory.items():
             saved_inventory[item] = count
             
-        save_data = {"player": self.player, "room": self.room, "inventory": saved_inventory}
+        save_data = {"player": self.player, "room": self.room, "prev_rooms": self.prev_rooms, "inventory": saved_inventory}
         
         try:
             with open(file_path, "w", encoding="utf-8") as f:
@@ -182,8 +182,9 @@ class GameEngine:
             - use of json.load()
             
         Problem Solved:
-            Restores the player's stats, current room, and inventory so they can resume a previous session.
-            
+            Restores the player's stats, current room, active event, visited rooms/events history, 
+            and inventory so they can resume a previous session.   
+                     
         Args:
             file_path (str): the file path of the saved JSON game file
             
@@ -200,6 +201,7 @@ class GameEngine:
             
             self.player = loaded_data["player"]
             self.room = loaded_data["room"]
+            self.prev_rooms = loaded_data.get("prev_rooms", {})
             self.inventory = loaded_data["inventory"]
             return True
         
@@ -357,8 +359,8 @@ if __name__ == "__main__":
     engine = GameEngine("Hero", (dungeon_paths, events))
     
     # Fake player direction decisions
-    # engine.navigate_room("Left")
-    engine.navigate_room("Right")
+    engine.navigate_room("Left")
+    # engine.navigate_room("Right")
 
     if engine.save_game("test_save.json"):
         print("Game saved successfully!")

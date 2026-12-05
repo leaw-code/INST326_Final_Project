@@ -7,6 +7,9 @@
             "Iron Sword": 1
         }
     },
-    "room": "Room 1",
+    "room": "Room 2",
+    "prev_rooms": {
+        "Room 1": "None"
+    },
     "inventory": {}
 }

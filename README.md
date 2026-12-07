@@ -40,11 +40,9 @@ An interactive, turn-based dungeon crawler RPG built in Python featuring a `tkin
 
 | Method/function | Primary author | Techniques demonstrated |
 | :--- | :--- | :--- |
-| `GameEngine.save_game` | Lea Williams | `with` statements, `json.dump()` |
-| `GameEngine.load_game` | Lea Williams | `json.load()` |
-| `GameEngine.add_item_to_inventory` | Constantinos Marmaras | *[Add 7d technique]* |
-| `GameEngine.drop_item` | Constantinos Marmaras | *[Add 7d technique]* |
-| `GameEngine.navigate_room` | Dagem Worku | *[Add 7d technique]* |
-| `Application.roomscreen` | Dagem Worku | *[Add 7d technique]* |
-| `GameEngine.combat` | Preston Baldwin | *[Add 7d technique]* |
-| `GameEngine.spawn_enemies` | Preston Baldwin | *[Add 7d technique]* |
+| `save_game()` | Lea Williams | `with` statements, `json.dump()` |
+| `load_game()` | Lea Williams | `json.load()` |
+| `add_item_to_inventory()` | Constantinos Marmaras | *[Add 7d technique]* |
+| `drop_item()` |  | *[Add 7d technique]* |
+| `navigate_room()` |  | *[Add 7d technique]* |
+| `combat()` | Preston Baldwin | *[Add 7d technique]* |

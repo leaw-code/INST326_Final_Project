@@ -1,0 +1,17 @@
+{
+    "player": {
+        "Name": "lea",
+        "HP": 71,
+        "Inventory": {
+            "Health Potion": 1,
+            "Iron Sword": 1
+        }
+    },
+    "room": "Room 2",
+    "prev_rooms": {
+        "Room 1": "None"
+    },
+    "inventory": {
+        "Health Potion": 1
+    }
+}

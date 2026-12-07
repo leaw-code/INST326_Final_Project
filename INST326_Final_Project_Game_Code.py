@@ -15,13 +15,11 @@ class GameEngine:
         self.world_data = world_data
         self.player = {"Name": name, 
                        "HP": 100, 
-                       "Inventory": {"Health Potion": 1, 
-                                    "Iron Sword": 1}
                        }
         self.prev_rooms = {}
         self.room = "Room 1"
         self.event = "None"
-        self.inventory = {}
+        self.inventory = {"Health Potion": 1, "Iron Sword": 1}
         self.inv_capacity = 4
     
 
@@ -108,23 +106,25 @@ class GameEngine:
                 )
    
     def view_inventory(self):
-       """
-       Creates a representation of the inventory so the user can see their
-       current inventory when adding or dropping an item
+        """
+        Creates a representation of the inventory so the user can see their
+        current inventory when adding or dropping an item
        
-       Side effects: 
+        Side effects: 
             prints a representation of the inventory for the user to see
             
         Returns:
             None
-       """
-       
-       for item in self.inventory:
-            if self.inventory[item] == 1:
-                return f"{self.inventory[item]} {item}"
+        """
+        
+        if not self.inventory:
+            print("Your inventory is empty.")
+            return
+        for item, count in self.inventory.items():
+            if count == 1:
+                print(f"{count} {item}")
             else:
-                return f"{self.inventory[item]} {item}s"
-            
+                print(f"{count} {item}s")
        
                                       
 
@@ -355,14 +355,82 @@ if __name__ == "__main__":
     events = {"Bad events": ["- Weak Strikes", "- Tanky Enemies"],
             "Good events": ["+ Strong Strikes", "+ Health Boost"]}
         
-    # Fake player name input
-    engine = GameEngine("Hero", (dungeon_paths, events))
+    name = input("Enter your hero's name: ")
+    engine = GameEngine(name, (dungeon_paths, events))
     
-    # Fake player direction decisions
-    engine.navigate_room("Left")
-    # engine.navigate_room("Right")
+    while engine.player["HP"] > 0:
+        if engine.world_data[0][engine.room] == "End":
+            print("Congratulations, you reached the end of the dungeon!")
+            break
+        
+        print(f"{engine.room} | HP: {engine.player['HP']} | Event: {engine.event}")
+        available_paths = list(engine.world_data[0][engine.room].keys())
+        print("Available paths: ", ",".join(available_paths))
+        
+        choice = input("Choose an action: Move [M], Use [U], Inventory [I], Drop [D], Save [S], Load [L], Quit [Q]: ").strip().lower()
+        
+        if choice == "m":
+            direction = input(f"Which direction ({'/'.join(available_paths)})? ").strip().capitalize()
+            old_room = engine.room
+            engine.navigate_room(direction)
+            
+            if engine.room != old_room:
+                print("An enemy blocks your path!")
+                result = engine.combat(["Goblin", "Skeleton"], enemy_count = 1)     
+                print(f"Battle Result: {result['result']} (+{result['xp']} XP)")   
+                
+                if result["result"] == "Victory":
+                    loot = random.choice(["Iron Sword", "Health Potion", "Magic Shield"])
+                    pick_up = input(f"The enemy dropped a {loot}! Pick it up? [Y/N]: ").strip().lower()
+                    if pick_up == "y":
+                        engine.add_item_to_inventory(loot)
+                
+                elif result["result"] == "Defeat":
+                    print ("Game Over!")
+                    break
+        
+        elif choice == "u":
+            engine.view_inventory()
+            item = input("Which item do you want to use? ").strip().title()
+            if item == "Health Potion" and engine.inventory.get("Health Potion", 0) > 0:
+                engine.player["HP"] = min(100, engine.player["HP"] + 25)
+                engine.drop_item("Health Potion")
+                print(f"You drank a Health Potion! HP is now {engine.player['HP']}.")
+            elif item in engine.inventory:
+                print(f"You equipped {item} for your next battle!")
+            else:
+                print("You don't have that item.")
+                
+        elif choice == "i":
+            print("Your Inventory:")
+            engine.view_inventory()
+        
+        elif choice == "d":
+            item = input("Which item do you want to drop? ").strip().title()
+            print(engine.drop_item(item))
+        
+        elif choice == "s":
+            if engine.save_game("savefile.json"):
+                print("Game saved successfully!")
+            else:
+                print("Save failed")
+        
+        elif choice == "l":
+            if engine.load_game("savefile.json"):
+                print("Game loaded successfully!")
+                
+        elif choice == "q":
+            print("Thanks for playing!")
+            break
+        
+        else:
+            print("Invalid option. Please choose M, I, D, S, L, or Q")
+    
+    # # Fake player direction decisions
+    # engine.navigate_room("Left")
+    # # engine.navigate_room("Right")
 
-    if engine.save_game("test_save.json"):
-        print("Game saved successfully!")
-    else:
-        print("Save failed!")   
+    # if engine.save_game("test_save.json"):
+    #     print("Game saved successfully!")
+    # else:
+    #     print("Save failed!")   

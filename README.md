@@ -1,16 +1,15 @@
-"# INST326_Final_Project" 
-Group Members: Lea, Dagem, Constantinos, Preston
+# INST326_Final_Project
+Group Members: Lea Williams, Dagem Worku, Constantinos Marmaras, Preston Baldwin
 
 # DungeonCrawler — INST 326 Final Project
 
-An interactive, turn-based dungeon crawler RPG built in Python featuring a `tkinter` graphical user interface, dynamic room events, inventory management, and JSON save/load persistence.
+A text-based adventure game written in Python where you explore rooms, collect items, and save your progress to a file.
 
 ## Repository Files
 
-- `INST326_Final_Project_Game_Code.py` — Core `GameEngine` class handling player stats, room navigation, random events, combat, inventory limits, and saving/loading.
-- `final_proj_screen_practice.py` — `tkinter` GUI (`Application` class) providing interactive screens for starting, exploring rooms, battling enemies, and restarting.
-- `dungeon_data.json` — External JSON data file storing dungeon room connections and good/bad event pools.
-- `test_save.json` — Sample save file storing player stats, current room, active event, visited rooms/events history, and inventory.
+- `INST326_Final_Project_Game_Code.py` — Core `GameEngine` class and terminal game loop handling player stats, room navigation, adaptive room events, combat, inventory limits, and JSON saving/loading.
+- `dungeon_data.json` — External JSON data file storing dungeon room connections and good/bad events.
+- `savefile.json` — Save file storing player stats, current room, active event, visited rooms/events history, and inventory.
 
 ## How to Run the Program
 
@@ -18,33 +17,33 @@ An interactive, turn-based dungeon crawler RPG built in Python featuring a `tkin
    ```bash
    cd path/to/your-repo-folder
    ```
-2. Run the main Python script (no third-party packages required; uses Python's built-in `json`, `random`, `sys`, and `tkinter` modules):
+2. Run the main Python script:
    ```bash
    python3 INST326_Final_Project_Game_Code.py
    ```
 
 ## How to Play & Interpret Output
 
-- **Starting the Game:** Click **Begin** on the title screen to enter `Room 1` with `100 HP`.
-- **Exploring Rooms:** Click a direction button (such as **Left** or **Forward**) to move between rooms. Each move logs your previous room and triggers a random event (`+ Health Boost`, `+ Strong Strikes`, `- Weak Strikes`, or `- Tanky Enemies`).
-- **Combat:** When an enemy appears, choose your combat action to attack and reduce enemy HP to `0`. Winning awards XP and items; dropping to `0 HP` ends the run.
-- **Inventory Management:** Hold up to `4` unique item types (maximum stack of `5` per item). Use or drop items to free space.
-- **Saving & Loading:** Saving writes your current stats, room, active event, `prev_rooms` history, and inventory to a `.json` file so you can resume later.
+- **Starting the Game:** Enter your hero's name when prompted to start in `Room 1` with `100 HP`, `1 Health Potion`, and `1 Iron Sword`.
+- **Main Menu Actions:** At each prompt, type the corresponding letter (`M`, `U`, `I`, `D`, `S`, `L`, or `Q`):
+  - **Move (`M`):** Choose an available path (such as `Left` or `Forward`) to enter a new room. Moving logs your room history and triggers a random event (`+ Health Boost`, `+ Strong Strikes`, `- Weak Strikes`, or `- Tanky Enemies`).
+  - **Combat:** Entering a new room triggers a turn-based battle. Defeating enemies awards XP and drops loot you can choose to pick up; dropping to `0 HP` ends the run.
+  - **Use (`U`), Inventory (`I`), & Drop (`D`):** Hold up to `4` unique item types (maximum stack of `5` per item). Use a `Health Potion` to restore `25 HP` or drop items to free inventory space.
+  - **Save (`S`) & Load (`L`):** Save your current stats, room, visited room history (`prev_rooms`), and inventory to `savefile.json` so you can resume later.
 
 ## Annotated Bibliography
 
-- **Stack Overflow — Multiple Screens in Tkinter (`[https://stackoverflow.com/a/70166046](https://stackoverflow.com/a/70166046)`)**: Referenced to structure frame switching and widget cleanup (`clear_frame`) when transitioning between the splash, room, combat, and end screens in `Application`.
-- **TkDocs (`[https://tkdocs.com/](https://tkdocs.com/)`)**: Consulted for `tkinter` grid/pack layout configuration, `Label` text updates, and `Button` command callbacks.
+- **Python Software Foundation — `json` Module Documentation (`https://docs.python.org/3/library/json.html`)**: Referenced for serializing and deserializing game state dictionaries (`json.dump` and `json.load`) with UTF-8 encoding.
+- **Python Software Foundation — `random` Module Documentation (`https://docs.python.org/3/library/random.html`)**: Consulted for generating randomized combat damage rolls, loot drops, and weighted room events.
 
 ## Attribution Table
 
 | Method/function | Primary author | Techniques demonstrated |
 | :--- | :--- | :--- |
-| `GameEngine.save_game` | Lea Williams | `with` statements, `json.dump()` |
-| `GameEngine.load_game` | Lea Williams | `json.load()` |
-| `GameEngine.add_item_to_inventory` | Constantinos Marmaras | *[Add 7d technique]* |
-| `GameEngine.drop_item` | Constantinos Marmaras | *[Add 7d technique]* |
-| `GameEngine.navigate_room` | Dagem Worku | *[Add 7d technique]* |
-| `Application.roomscreen` | Dagem Worku | *[Add 7d technique]* |
-| `GameEngine.combat` | Preston Baldwin | *[Add 7d technique]* |
-| `GameEngine.spawn_enemies` | Preston Baldwin | *[Add 7d technique]* |
+| `save_game()` | Lea Williams | `with` statements, `json.dump()` |
+| `load_game()` | Lea Williams | `json.load()` |
+| `add_item_to_inventory()` | Constantinos Marmaras | *[Add 7d technique]* |
+| `drop_item()` |  | *[Add 7d technique]* |
+| `GameEngine.view_inventory` |  | *[Add 7d technique]* |
+| `navigate_room()` | Dagem Worku | *[Add 7d technique]* |
+| `combat()` | Preston Baldwin | *[Add 7d technique]* |

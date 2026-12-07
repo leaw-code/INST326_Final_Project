@@ -345,16 +345,12 @@ class GameEngine:
 if __name__ == "__main__":
 
     # Game Data (paths, rooms, events)
-    dungeon_paths = {"Room 1": {"Left": "Room 2", "Forward": "Room 3"},
-                    "Room 2": {"Right": "Room 4"},
-                    "Room 3": {"Left": "Room 5"},
-                    "Room 4": "End",
-                    "Room 5": "End"
-                    }
+    with open("dungeon_data.json", "r", encoding="utf-8") as f:
+        world_json = json.load(f)
 
-    events = {"Bad events": ["- Weak Strikes", "- Tanky Enemies"],
-            "Good events": ["+ Strong Strikes", "+ Health Boost"]}
-        
+    dungeon_paths = world_json["dungeon_paths"]
+    events = world_json["events"]
+    
     name = input("Enter your hero's name: ")
     engine = GameEngine(name, (dungeon_paths, events))
     

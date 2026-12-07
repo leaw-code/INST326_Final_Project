@@ -1,0 +1,26 @@
+{
+    "dungeon_paths": {
+        "Room 1": {
+            "Left": "Room 2",
+            "Forward": "Room 3"
+        },
+        "Room 2": {
+            "Right": "Room 4"
+        },
+        "Room 3": {
+            "Left": "Room 5"
+        },
+        "Room 4": "End",
+        "Room 5": "End"
+    },
+    "events": {
+        "Bad events": [
+            "- Weak Strikes",
+            "- Tanky Enemies"
+        ],
+        "Good events": [
+            "+ Strong Strikes",
+            "+ Health Boost"
+        ]
+    }
+}

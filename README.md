@@ -44,5 +44,5 @@ An interactive, turn-based dungeon crawler RPG built in Python featuring a `tkin
 | `load_game()` | Lea Williams | `json.load()` |
 | `add_item_to_inventory()` | Constantinos Marmaras | *[Add 7d technique]* |
 | `drop_item()` |  | *[Add 7d technique]* |
-| `navigate_room()` |  | *[Add 7d technique]* |
+| `navigate_room()` | Dagem Worku | *[Add 7d technique]* |
 | `combat()` | Preston Baldwin | *[Add 7d technique]* |

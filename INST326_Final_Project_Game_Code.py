@@ -344,7 +344,6 @@ class GameEngine:
 
 if __name__ == "__main__":
 
-    # Game Data (paths, rooms, events)
     with open("dungeon_data.json", "r", encoding="utf-8") as f:
         world_json = json.load(f)
 

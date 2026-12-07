@@ -121,9 +121,9 @@ class GameEngine:
        
        for item in self.inventory:
             if self.inventory[item] == 1:
-                print(f"{self.inventory[item]} {item}")
+                return f"{self.inventory[item]} {item}"
             else:
-                print(f"{self.inventory[item]} {item}s")
+                return f"{self.inventory[item]} {item}s"
             
        
                                       

@@ -302,7 +302,7 @@ class GameEngine:
         enemies = []
 
         for i in range(enemy_count):
-            name = enemy_type[i % len(enemy_type)]
+            name = random.choice(enemy_type)
 
             stats = enemy_stats.get(
                 name, {"hp": 30, "damage": (5, 15)}
@@ -611,7 +611,9 @@ if __name__ == "__main__":
             
             if engine.room != old_room:
                 print("An enemy blocks your path!")
-                result = engine.combat(["Goblin", "Skeleton"], enemy_count = 1)     
+                result = engine.combat(
+                    ["Goblin", "Skeleton", "Orc", "Corrupted Knight"],
+                    enemy_count=1)     
                 print(f"Battle Result: {result['result']} (+{result['xp']} XP)")   
                 
                 if result["result"] == "Victory":

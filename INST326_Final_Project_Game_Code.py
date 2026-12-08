@@ -18,7 +18,7 @@ class GameEngine:
                        }
         self.prev_rooms = {}
         self.room = "Room 1"
-        self.event = "None"
+        self.event = None
         self.inventory = {"Health Potion": 1, "Iron Sword": 1}
         self.inv_capacity = 4
     
@@ -125,8 +125,6 @@ class GameEngine:
                 print(f"{count} {item}")
             else:
                 print(f"{count} {item}s")
-       
-                                      
 
     # Lea Williams
 
@@ -170,7 +168,6 @@ class GameEngine:
         except Exception:
             return False
 
-
     def load_game(self, file_path):
         """
         Loads a saved game from an external JSON file
@@ -208,21 +205,18 @@ class GameEngine:
         except FileNotFoundError:
             print("File not found")
             return False
-    
 
     # Dagem Worku
 
     def navigate_room(self, direction):
         """
+        Writer: Dagem Worku
+        
         Navigates a player from the current room to the next room based on 
-        input, as well as determining a new event for the new room.
+        input, additionally updates the event by calling update_event.
         
-        Problem Solved: 
-            Validates whether a path exists in the world map for a specified 
-            direction and determines the player's next room location.
-            
-            Determines an event for next room location based on past events.
-        
+        Technique: f-strings containing expressions
+                    
         Args:
             direction (str): Direction chosen by user (e.g "Forward", "Left")
             
@@ -232,50 +226,63 @@ class GameEngine:
             Updates the room attribute with the next room found from the 
             direction.
             
-            Sets the event attribute to "None" before further checks.
+            Prints the continuation statement for the next room and its event, 
+            or instead prints if a direction is invalid.
             
-            If game has not ended, the event for the next room is calculated and
-            set to the event attribute.
+        Raises:
+            KeyError: User must provide a correct direction
         """
-        good_events = self.world_data[1]["Good events"]
-        bad_events = self.world_data[1]["Bad events"]
-        
         try:
             self.world_data[0][self.room][direction]
         except KeyError:
             print("Invalid direction, try again.")
-            return self.room
+            return
         
         self.prev_rooms.update({self.room:self.event})
         self.room = self.world_data[0][self.room][direction]
-        self.event = "None"
+        self.update_event()
+        
+        print(f"Continuing to {self.room} with {f"the {self.event[2:]}" if self.event != None else "no"} event...")
+        
+    def update_event(self):
+        """
+        Writer: Dagem Worku
+        
+        Updates the event for the current room based on the history of past 
+        events.
+        
+        Technique: sequence unpacking
+        
+        Side Effects:            
+            Sets the event attribute to None before further checks.
+            
+            Prints the ending screen if the current room has the value "End".
+            
+            If game has not ended, the event for the next room is calculated and
+            set to the event attribute.
+        """
+        
+        bad_events, good_events = self.world_data[1].values()
+        self.event = None
         
         if self.world_data[0][self.room] == "End":
             print("""
                   Congratulations, you have won the game!
-                  The game will reset now.
+                  The game will close now.
                   """)
             sys.exit()
         else:
             event_dif = 0
-            for room in self.prev_rooms:
-                event = self.prev_rooms[room]
-                if event in good_events or event == "None": 
+            for event in self.prev_rooms.values():
+                if event in good_events or event == None: 
                     event_dif += 1
                 else:
                     event_dif -= 1
             
-            event_dif = abs(event_dif)
-            
-            final_dif = random.randint(0, 2 * (event_dif * 2))
-            if final_dif > abs(event_dif):
-                self.event = good_events[random.randint(0, len(good_events)-1)]
-            else:
-                self.event = bad_events[random.randint(0, len(bad_events)-1)]
-                            
-        print(f"Continuing to {self.room} with [{self.event}] event...")
+            final_dif = random.randint(0, 2 * (abs(event_dif) * 2))
+            self.event = good_events[random.randint(0, len(good_events)-1)] if final_dif > abs(event_dif) else bad_events[random.randint(0, len(bad_events)-1)]
 
-      # Preston Baldwin
+    # Preston Baldwin
 
     def create_enemies(self, enemy_type, enemy_count):
         """
@@ -662,12 +669,3 @@ if __name__ == "__main__":
         
         else:
             print("Invalid option. Please choose M, I, D, S, L, or Q")
-    
-    # # Fake player direction decisions
-    # engine.navigate_room("Left")
-    # # engine.navigate_room("Right")
-
-    # if engine.save_game("test_save.json"):
-    #     print("Game saved successfully!")
-    # else:
-    #     print("Save failed!")   

@@ -45,7 +45,8 @@ A text-based adventure game written in Python where you explore rooms, collect i
 | `add_item_to_inventory()` | Constantinos Marmaras | *[Add 7d technique]* |
 | `drop_item()` | Constantinos Marmaras | *[Add 7d technique]* |
 | `view_inventory()` | Constantinos Marmaras | *[Add 7d technique]* |
-| `navigate_room()` | Dagem Worku | *[Add 7d technique]* |
+| `navigate_room()` | Dagem Worku | `f-strings containing expressions` |
+| `update_event()` | Dagem Worku | `sequence unpacking`|
 | `combat()` | Preston Baldwin | *[Add 7d technique]* |
 | `create_enemies()` | Preston Baldwin | *[Add 7d technique]* |
 | `calculate_player_damage()` | Preston Baldwin | *[Add 7d technique]* |

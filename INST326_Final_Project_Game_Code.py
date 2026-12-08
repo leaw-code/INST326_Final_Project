@@ -121,10 +121,7 @@ class GameEngine:
             print("Your inventory is empty.")
             return
         for item, count in self.inventory.items():
-            if count == 1:
-                print(f"{count} {item}")
-            else:
-                print(f"{count} {item}s")
+            print(f"{count} {item}") if count == 1 else print(f"{count} {item}s")
        
                                       
 
@@ -643,6 +640,7 @@ if __name__ == "__main__":
             engine.view_inventory()
         
         elif choice == "d":
+            engine.view_inventory()
             item = input("Which item do you want to drop? ").strip().title()
             print(engine.drop_item(item))
         

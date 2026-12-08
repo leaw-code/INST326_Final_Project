@@ -42,11 +42,10 @@ class GameEngine:
             updated item counts
         """
         
-        for items in self.inventory:
-            if items == item:
-                if self.inventory.get(item) < 5:
-                    self.inventory[item] += 1
-                    self.view_inventory()
+        if any(items == item for items in self.inventory):
+            if self.inventory.get(item) < 5:
+                self.inventory[item] += 1
+                self.view_inventory()
         
         if item not in self.inventory:
             if len(self.inventory) < self.inv_capacity:

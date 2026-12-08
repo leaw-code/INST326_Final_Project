@@ -275,15 +275,123 @@ class GameEngine:
                             
         print(f"Continuing to {self.room} with [{self.event}] event...")
 
-    # Preston Baldwin
-        # Parts of this method may change depending on later implementation of enemy_type
-    def combat(self, enemy_type: list[str] | str, enemy_count: int = 1) -> dict[str, float | str]:
-        """
-        Starts a turn based battle between the player and enemies.
+      # Preston Baldwin
 
-        Problem Solved:
-            Handles combat by allowing the player and enemies to attack,
-            updating health, and determining rewards after battle.
+    def create_enemies(self, enemy_type, enemy_count):
+        """
+        Creates enemies with different health and damage attributes.
+
+        Args:
+            enemy_type (list[str] | str): Enemy names.
+            enemy_count (int): Number of enemies to create.
+
+        Returns:
+            list: A list containing enemy dictionaries.
+        """
+
+        enemy_stats = {
+            "Goblin": {"hp": 25, "damage": (5, 10)},
+            "Skeleton": {"hp": 35, "damage": (7, 12)},
+            "Orc": {"hp": 50, "damage": (10, 16)},
+            "Corrupted Knight": {"hp": 65, "damage": (12, 18)}
+        }
+
+        if isinstance(enemy_type, str):
+            enemy_type = [enemy_type]
+
+        enemies = []
+
+        for i in range(enemy_count):
+            name = enemy_type[i % len(enemy_type)]
+
+            stats = enemy_stats.get(
+                name, {"hp": 30, "damage": (5, 15)}
+            )
+
+            enemy_hp = stats["hp"]
+
+            # Tanky Enemies event increases enemy health
+            if self.event == "- Tanky Enemies":
+                enemy_hp += 10
+
+            enemies.append({
+                "type": name,
+                "hp": enemy_hp,
+                "damage": stats["damage"]
+            })
+
+        return enemies
+
+    def calculate_player_damage(self, enemy, special=False):
+        """
+        Calculates damage dealt by the player.
+
+        Args:
+            enemy (dict): The enemy being attacked.
+            special (bool): Whether the player uses a special attack.
+
+        Returns:
+            int: Total damage dealt.
+        """
+
+        damage = random.randint(10, 20)
+
+        # Iron Sword increases player damage
+        if self.inventory.get("Iron Sword", 0) > 0:
+            damage += 5
+
+        # Good and bad events affect player damage
+        if self.event == "+ Strong Strikes":
+            damage += 5
+
+        elif self.event == "- Weak Strikes":
+            damage -= 5
+
+        # Special attacks deal double damage
+        if special:
+            damage *= 2
+
+        # Critical hits have a chance to increase damage
+        if random.randint(1, 100) <= 15:
+            damage *= 2
+            print("CRITICAL HIT!")
+
+        return max(1, damage)
+
+    def calculate_enemy_damage(self, enemy, defending=False):
+        """
+        Calculates damage dealt by an enemy.
+
+        Args:
+            enemy (dict): The attacking enemy.
+            defending (bool): Whether the player is defending.
+
+        Returns:
+            int: Damage taken by the player.
+        """
+
+        damage = random.randint(
+            enemy["damage"][0],
+            enemy["damage"][1]
+        )
+
+        # Magic Shield reduces incoming damage
+        if self.inventory.get("Magic Shield", 0) > 0:
+            damage -= 3
+
+        # Defending reduces incoming damage
+        if defending:
+            damage //= 2
+
+        return max(1, damage)
+
+    def combat(self, enemy_type: list[str] | str,
+               enemy_count: int = 1) -> dict[str, float | str]:
+        """
+        Starts an interactive turn-based battle.
+
+        Allows the player to attack, defend, use health potions,
+        and perform a special attack.
 
         Args:
             enemy_type (list[str] | str): Name or category of enemies.
@@ -296,51 +404,183 @@ class GameEngine:
             Updates player health and awards items to inventory.
         """
 
-        # Makes sure enemy_type is a list
         if isinstance(enemy_type, str):
             enemy_type = [enemy_type]
 
-        # Create enemies with 30 health each
-        enemies = []
-        for i in range(enemy_count):
-            enemies.append({
-                "type": enemy_type[i % len(enemy_type)],
-                "hp": 30
-            })
-
-        # Continue fighting while the player and enemies are alive
-        while self.player["HP"] > 0 and len(enemies) > 0:
-
-            # Player attacks the first remaining enemy
-            damage = random.randint(10, 20)
-            enemies[0]["hp"] -= damage
-
-            print(f"You dealt {damage} damage!")
-
-            # Check if the enemy was defeated
-            if enemies[0]["hp"] <= 0:
-                defeated_enemy = enemies.pop(0)
-                print(f"{defeated_enemy['type']} was defeated!")
-
-            # If enemies remain, they attack the player
-            if len(enemies) > 0:
-                enemy_damage = random.randint(5, 15)
-                self.player["HP"] -= enemy_damage
-                print(f"You took {enemy_damage} damage!")
-
-        # Determine the battle outcome
-        if self.player["HP"] <= 0:
+        if not enemy_type or enemy_count <= 0:
             return {"xp": 0.0, "item": "None", "result": "Defeat"}
 
+        # Create enemies
+        enemies = self.create_enemies(enemy_type, enemy_count)
+
+        # Special attack can only be used once per battle
+        special_available = True
+
+        # Health Boost event restores player health
+        if self.event == "+ Health Boost":
+            self.player["HP"] = min(100, self.player["HP"] + 15)
+            print("The Health Boost event restored 15 HP!")
+
+        print("\n========== BATTLE START ==========")
+
+        for enemy in enemies:
+            print(f"{enemy['type']} - {enemy['hp']} HP")
+
+        # Continue fighting while both sides are alive
+        while self.player["HP"] > 0 and len(enemies) > 0:
+
+            print("\n========== PLAYER TURN ==========")
+            print(f"Your HP: {self.player['HP']}")
+
+            print("\nEnemies:")
+
+            for i, enemy in enumerate(enemies):
+                print(f"{i + 1}. {enemy['type']} - {enemy['hp']} HP")
+
+            print("\nChoose your action:")
+            print("[A] Attack")
+            print("[D] Defend")
+            print("[U] Use Health Potion")
+            print("[S] Special Attack")
+
+            action = input("Action: ").strip().lower()
+
+            defending = False
+
+            # Player attacks
+            if action == "a" or action == "s":
+
+                if action == "s" and not special_available:
+                    print("You have already used your special attack!")
+                    continue
+
+                if len(enemies) > 1:
+                    try:
+                        target = int(input("Choose an enemy to attack: ")) - 1
+
+                        if target < 0 or target >= len(enemies):
+                            print("Invalid enemy selection.")
+                            continue
+
+                    except ValueError:
+                        print("Please enter a valid number.")
+                        continue
+
+                else:
+                    target = 0
+
+                special = action == "s"
+
+                damage = self.calculate_player_damage(
+                    enemies[target], special
+                )
+
+                enemies[target]["hp"] -= damage
+
+                if special:
+                    special_available = False
+                    print("You performed a SPECIAL ATTACK!")
+
+                print(
+                    f"You dealt {damage} damage to "
+                    f"{enemies[target]['type']}!"
+                )
+
+                if enemies[target]["hp"] <= 0:
+                    defeated = enemies.pop(target)
+                    print(f"{defeated['type']} was defeated!")
+
+            # Player defends
+            elif action == "d":
+
+                defending = True
+                print("You prepare to defend against incoming attacks!")
+
+            # Player uses a health potion
+            elif action == "u":
+
+                if self.inventory.get("Health Potion", 0) <= 0:
+                    print("You don't have any Health Potions!")
+                    continue
+
+                if self.player["HP"] >= 100:
+                    print("Your health is already full!")
+                    continue
+
+                self.player["HP"] = min(
+                    100, self.player["HP"] + 25
+                )
+
+                self.inventory["Health Potion"] -= 1
+
+                if self.inventory["Health Potion"] == 0:
+                    del self.inventory["Health Potion"]
+
+                print(
+                    f"You used a Health Potion! "
+                    f"HP: {self.player['HP']}"
+                )
+
+            else:
+                print("Invalid action. Try again.")
+                continue
+
+            # Check if all enemies have been defeated
+            if len(enemies) == 0:
+                break
+
+            # Enemy turn
+            print("\n========== ENEMY TURN ==========")
+
+            for enemy in enemies:
+
+                enemy_damage = self.calculate_enemy_damage(
+                    enemy, defending
+                )
+
+                self.player["HP"] -= enemy_damage
+
+                print(
+                    f"{enemy['type']} attacked you for "
+                    f"{enemy_damage} damage!"
+                )
+
+                if self.player["HP"] <= 0:
+                    self.player["HP"] = 0
+                    print("You have been defeated!")
+                    break
+
+            print(f"\nYour remaining HP: {self.player['HP']}")
+
+        # Determine battle outcome
+        if self.player["HP"] <= 0:
+
+            print("\n========== DEFEAT ==========")
+
+            return {
+                "xp": 0.0,
+                "item": "None",
+                "result": "Defeat"
+            }
+
+        # Award rewards for winning
         else:
-            # Award rewards for winning
+
             xp = float(enemy_count * 10)
             item = "Health Potion"
 
+            print("\n========== VICTORY ==========")
+            print(f"You defeated all enemies!")
+            print(f"You earned {xp} XP!")
+            print(f"You received a {item}!")
+
             self.add_item_to_inventory(item)
 
-            return {"xp": xp, "item": item, "result": "Victory"}                        
-
+            return {
+                "xp": xp,
+                "item": item,
+                "result": "Victory"
+            }                      
 
 if __name__ == "__main__":
 

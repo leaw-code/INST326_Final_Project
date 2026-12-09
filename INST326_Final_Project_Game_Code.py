@@ -659,12 +659,3 @@ if __name__ == "__main__":
         
         else:
             print("Invalid option. Please choose M, I, D, S, L, or Q")
-    
-    # # Fake player direction decisions
-    # engine.navigate_room("Left")
-    # # engine.navigate_room("Right")
-
-    # if engine.save_game("test_save.json"):
-    #     print("Game saved successfully!")
-    # else:
-    #     print("Save failed!")   

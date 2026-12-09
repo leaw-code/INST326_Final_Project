@@ -40,8 +40,8 @@ A text-based adventure game written in Python where you explore rooms, collect i
 
 | Method/function | Primary author | Techniques demonstrated |
 | :--- | :--- | :--- |
-| `save_game()` | Lea Williams | `with` statements, `json.dump()` |
-| `load_game()` | Lea Williams | `json.load()` |
+| `save_game()` | Lea Williams | with statements, json.dump() |
+| `load_game()` | Lea Williams | json.load() |
 | `add_item_to_inventory()` | Constantinos Marmaras | Generator Expression |
 | `drop_item()` | Constantinos Marmaras | Optional Parameter |
 | `view_inventory()` | Constantinos Marmaras | Conditional Expression |

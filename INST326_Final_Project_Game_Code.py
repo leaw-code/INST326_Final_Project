@@ -18,7 +18,7 @@ class GameEngine:
                        }
         self.prev_rooms = {}
         self.room = "Room 1"
-        self.event = None
+        self.event = "None"
         self.inventory = {"Health Potion": 1, "Iron Sword": 1}
         self.inv_capacity = 4
     
@@ -42,10 +42,11 @@ class GameEngine:
             updated item counts
         """
         
-        if any(items == item for items in self.inventory):
-            if self.inventory.get(item) < 5:
-                self.inventory[item] += 1
-            self.view_inventory()
+        for items in self.inventory:
+            if items == item:
+                if self.inventory.get(item) < 5:
+                    self.inventory[item] += 1
+                    self.view_inventory()
         
         if item not in self.inventory:
             if len(self.inventory) < self.inv_capacity:
@@ -120,7 +121,10 @@ class GameEngine:
             print("Your inventory is empty.")
             return
         for item, count in self.inventory.items():
-            print(f"{count} {item}") if count == 1 else print(f"{count} {item}s")
+            if count == 1:
+                print(f"{count} {item}")
+            else:
+                print(f"{count} {item}s")
        
                                       
 
@@ -210,13 +214,15 @@ class GameEngine:
 
     def navigate_room(self, direction):
         """
-        Writer: Dagem Worku
-        
         Navigates a player from the current room to the next room based on 
-        input, additionally updates the event by calling update_event.
+        input, as well as determining a new event for the new room.
         
-        Technique: f-strings containing expressions
-                    
+        Problem Solved: 
+            Validates whether a path exists in the world map for a specified 
+            direction and determines the player's next room location.
+            
+            Determines an event for next room location based on past events.
+        
         Args:
             direction (str): Direction chosen by user (e.g "Forward", "Left")
             
@@ -226,61 +232,48 @@ class GameEngine:
             Updates the room attribute with the next room found from the 
             direction.
             
-            Prints the continuation statement for the next room and its event, 
-            or instead prints if a direction is invalid.
-            
-        Raises:
-            KeyError: User must provide a correct direction
-        """
-        try:
-            self.world_data[0][self.room][direction]
-        except KeyError:
-            print("Invalid direction, try again.")
-            return
-        
-        self.prev_rooms.update({self.room:self.event})
-        self.room = self.world_data[0][self.room][direction]
-        self.update_event()
-        
-        print(f"Continuing to {self.room} with {f"the {self.event[2:]}" if self.event != None else "no"} event...")
-        
-    def update_event(self):
-        """
-        Writer: Dagem Worku
-        
-        Updates the event for the current room based on the history of past 
-        events.
-        
-        Technique: sequence unpacking
-        
-        Side Effects:            
-            Sets the event attribute to None before further checks.
-            
-            Prints the ending screen if the current room has the value "End".
+            Sets the event attribute to "None" before further checks.
             
             If game has not ended, the event for the next room is calculated and
             set to the event attribute.
         """
+        good_events = self.world_data[1]["Good events"]
+        bad_events = self.world_data[1]["Bad events"]
         
-        bad_events, good_events = self.world_data[1].values()
-        self.event = None
+        try:
+            self.world_data[0][self.room][direction]
+        except KeyError:
+            print("Invalid direction, try again.")
+            return self.room
+        
+        self.prev_rooms.update({self.room:self.event})
+        self.room = self.world_data[0][self.room][direction]
+        self.event = "None"
         
         if self.world_data[0][self.room] == "End":
             print("""
                   Congratulations, you have won the game!
-                  The game will close now.
+                  The game will reset now.
                   """)
             sys.exit()
         else:
             event_dif = 0
-            for event in self.prev_rooms.values():
-                if event in good_events or event == None: 
+            for room in self.prev_rooms:
+                event = self.prev_rooms[room]
+                if event in good_events or event == "None": 
                     event_dif += 1
                 else:
                     event_dif -= 1
             
-            final_dif = random.randint(0, 2 * (abs(event_dif) * 2))
-            self.event = good_events[random.randint(0, len(good_events)-1)] if final_dif > abs(event_dif) else bad_events[random.randint(0, len(bad_events)-1)]
+            event_dif = abs(event_dif)
+            
+            final_dif = random.randint(0, 2 * (event_dif * 2))
+            if final_dif > abs(event_dif):
+                self.event = good_events[random.randint(0, len(good_events)-1)]
+            else:
+                self.event = bad_events[random.randint(0, len(bad_events)-1)]
+                            
+        print(f"Continuing to {self.room} with [{self.event}] event...")
 
       # Preston Baldwin
 
@@ -410,15 +403,28 @@ class GameEngine:
         Side Effects:
             Updates player health and awards items to inventory.
         """
-
         if isinstance(enemy_type, str):
             enemy_type = [enemy_type]
 
         if not enemy_type or enemy_count <= 0:
             return {"xp": 0.0, "item": "None", "result": "Defeat"}
 
+        # Choose one enemy type for the battle
+        selected_enemy = random.choice(enemy_type)
+
+        # Determine how many enemies spawn
+        spawn_counts = {
+            "Goblin": (3, 4),
+            "Skeleton": (2, 3),
+            "Orc": (1, 2),
+            "Corrupted Knight": (1, 1)
+        }
+
+        min_count, max_count = spawn_counts.get(selected_enemy, (1, 1))
+        enemy_count = random.randint(min_count, max_count)
+
         # Create enemies
-        enemies = self.create_enemies(enemy_type, enemy_count)
+        enemies = self.create_enemies(selected_enemy, enemy_count)
 
         # Special attack can only be used once per battle
         special_available = True
@@ -650,7 +656,6 @@ if __name__ == "__main__":
             engine.view_inventory()
         
         elif choice == "d":
-            engine.view_inventory()
             item = input("Which item do you want to drop? ").strip().title()
             print(engine.drop_item(item))
         
@@ -670,3 +675,12 @@ if __name__ == "__main__":
         
         else:
             print("Invalid option. Please choose M, I, D, S, L, or Q")
+    
+    # # Fake player direction decisions
+    # engine.navigate_room("Left")
+    # # engine.navigate_room("Right")
+
+    # if engine.save_game("test_save.json"):
+    #     print("Game saved successfully!")
+    # else:
+    #     print("Save failed!")   

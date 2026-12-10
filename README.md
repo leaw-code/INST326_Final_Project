@@ -47,8 +47,8 @@ A text-based adventure game written in Python where you explore rooms, collect i
 | `view_inventory()` | Constantinos Marmaras | Conditional Expression |
 | `navigate_room()` | Dagem Worku | f-strings containing expressions |
 | `update_event()` | Dagem Worku | sequence unpacking |
-| `combat()` | Preston Baldwin | *[Add 7d technique]* |
-| `create_enemies()` | Preston Baldwin | *[Add 7d technique]* |
-| `calculate_player_damage()` | Preston Baldwin | *[Add 7d technique]* |
-| `calculate_enemy_damage()` | Preston Baldwin | *[Add 7d technique]* |
+| `combat()` | Preston Baldwin | type checking |
+| `create_enemies()` | Preston Baldwin | dictionary lookup |
+| `calculate_player_damage()` | Preston Baldwin | Conditional Logic |
+| `calculate_enemy_damage()` | Preston Baldwin | Floor Division |
 

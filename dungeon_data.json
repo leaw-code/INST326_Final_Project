@@ -10,8 +10,14 @@
         "Room 3": {
             "Left": "Room 5"
         },
-        "Room 4": "End",
-        "Room 5": "End"
+        "Room 4":  {
+            "Right": "Room 6"
+        },
+        "Room 5":  {
+            "Forward": "Room 7"
+        },
+        "Room 6": "End",
+        "Room 7": "End"
     },
     "events": {
         "Bad events": [

@@ -410,12 +410,25 @@ class GameEngine:
         Side Effects:
             Updates player health and awards items to inventory.
         """
-
+        
         if isinstance(enemy_type, str):
             enemy_type = [enemy_type]
 
-        if not enemy_type or enemy_count <= 0:
+        if not enemy_type:
             return {"xp": 0.0, "item": "None", "result": "Defeat"}
+
+        # Randomly choose one enemy type
+        enemy_type = random.choice(enemy_type)
+            
+        # Determine enemy count
+        enemy_counts = {
+            "Goblin": (3, 4),
+            "Skeleton": (2, 3),
+            "Orc": (1, 2),
+            "Corrupted Knight": (1, 1)
+        }
+
+        enemy_count = random.randint(*enemy_counts[enemy_type])
 
         # Create enemies
         enemies = self.create_enemies(enemy_type, enemy_count)

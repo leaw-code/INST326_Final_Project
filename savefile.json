@@ -1,14 +1,12 @@
 {
     "player": {
-        "Name": "luigi",
-        "HP": 92
+        "Name": "g",
+        "HP": 100
     },
-    "room": "Room 3",
-    "prev_rooms": {
-        "Room 1": "None"
-    },
+    "room": "Room 1",
+    "prev_rooms": {},
     "inventory": {
-        "Health Potion": 3,
+        "Health Potion": 1,
         "Iron Sword": 1
     }
 }

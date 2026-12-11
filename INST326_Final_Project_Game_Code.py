@@ -431,7 +431,7 @@ class GameEngine:
 
         # Health Boost event restores player health
         if self.event == "+ Health Boost":
-            self.player["HP"] = min(100, self.player["HP"] + 15)
+            self.player["HP"] = min(100, self.player["HP"] + 35)
             print("The Health Boost event restored 15 HP!")
 
         print("\n========== BATTLE START ==========")
